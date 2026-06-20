@@ -1,0 +1,349 @@
+
+<h2 class="sr-only">Interactive practice quiz for PHAT2010 clinical research module with MCQ, true/false, fill in the blanks, and written questions</h2>
+<style>
+*{box-sizing:border-box;}
+body{margin:0;}
+.qz{font-family:var(--font-sans);padding:1rem 0;}
+.header{display:flex;align-items:center;justify-content:space-between;margin-bottom:1.25rem;flex-wrap:wrap;gap:8px;}
+.header h1{font-size:18px;font-weight:500;margin:0;color:var(--color-text-primary);}
+.scorebar{display:flex;gap:12px;}
+.sc{background:var(--color-background-secondary);border-radius:var(--border-radius-md);padding:6px 14px;font-size:13px;color:var(--color-text-secondary);}
+.sc span{font-weight:500;color:var(--color-text-primary);}
+.tab-row{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:1.25rem;}
+.tab-row button{font-size:13px;padding:6px 16px;border-radius:20px;border:0.5px solid var(--color-border-secondary);background:transparent;color:var(--color-text-secondary);cursor:pointer;}
+.tab-row button.on{background:#EEEDFE;border-color:#AFA9EC;color:#3C3489;font-weight:500;}
+.sec{display:none;}
+.sec.on{display:block;}
+.qcard{background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-lg);padding:1rem 1.25rem;margin-bottom:1rem;}
+.qnum{font-size:11px;font-weight:500;color:var(--color-text-secondary);text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px;}
+.qtext{font-size:14px;line-height:1.7;color:var(--color-text-primary);margin:0 0 .75rem;}
+.opts{display:flex;flex-direction:column;gap:6px;}
+.opt{display:flex;align-items:flex-start;gap:10px;padding:8px 12px;border-radius:var(--border-radius-md);border:0.5px solid var(--color-border-tertiary);cursor:pointer;font-size:14px;color:var(--color-text-primary);background:var(--color-background-primary);text-align:left;line-height:1.5;}
+.opt:hover{background:var(--color-background-secondary);}
+.opt.selected{border-color:#AFA9EC;background:#EEEDFE;color:#3C3489;}
+.opt.correct{border-color:#5DCAA5;background:#E1F5EE;color:#085041;}
+.opt.wrong{border-color:#F0997B;background:#FAECE7;color:#712B13;}
+.opt .letter{font-weight:500;min-width:16px;}
+.tf-row{display:flex;gap:8px;}
+.tf-btn{flex:1;padding:10px;border-radius:var(--border-radius-md);border:0.5px solid var(--color-border-secondary);background:transparent;font-size:14px;font-weight:500;cursor:pointer;color:var(--color-text-primary);}
+.tf-btn:hover{background:var(--color-background-secondary);}
+.tf-btn.selected{background:#EEEDFE;border-color:#AFA9EC;color:#3C3489;}
+.tf-btn.correct{background:#E1F5EE;border-color:#5DCAA5;color:#085041;}
+.tf-btn.wrong{background:#FAECE7;border-color:#F0997B;color:#712B13;}
+.fill-wrap{display:flex;gap:8px;align-items:center;flex-wrap:wrap;}
+.fill-wrap input{border:0.5px solid var(--color-border-secondary);border-radius:var(--border-radius-md);padding:6px 12px;font-size:14px;background:var(--color-background-primary);color:var(--color-text-primary);min-width:140px;}
+.fill-wrap input.correct{border-color:#5DCAA5;background:#E1F5EE;color:#085041;}
+.fill-wrap input.wrong{border-color:#F0997B;background:#FAECE7;color:#712B13;}
+.check-btn{padding:6px 16px;border-radius:20px;border:0.5px solid var(--color-border-secondary);background:transparent;font-size:13px;cursor:pointer;color:var(--color-text-primary);}
+.check-btn:hover{background:var(--color-background-secondary);}
+.feedback{font-size:13px;margin-top:8px;padding:8px 12px;border-radius:var(--border-radius-md);line-height:1.6;}
+.fb-correct{background:#E1F5EE;color:#085041;border:0.5px solid #5DCAA5;}
+.fb-wrong{background:#FAECE7;color:#712B13;border:0.5px solid #F0997B;}
+.written-area{width:100%;min-height:100px;border:0.5px solid var(--color-border-secondary);border-radius:var(--border-radius-md);padding:10px 14px;font-size:14px;font-family:var(--font-sans);background:var(--color-background-primary);color:var(--color-text-primary);resize:vertical;margin-bottom:8px;}
+.reveal-btn{padding:7px 18px;border-radius:20px;border:0.5px solid #AFA9EC;background:transparent;font-size:13px;color:#3C3489;cursor:pointer;}
+.reveal-btn:hover{background:#EEEDFE;}
+.model-ans{background:#EEEDFE;border:0.5px solid #AFA9EC;border-radius:var(--border-radius-md);padding:12px 14px;font-size:13px;color:#3C3489;line-height:1.7;margin-top:8px;}
+.model-ans strong{color:#26215C;}
+.hidden{display:none;}
+.section-done{background:#E1F5EE;border:0.5px solid #5DCAA5;border-radius:var(--border-radius-md);padding:10px 14px;font-size:14px;color:#085041;margin-bottom:1rem;text-align:center;}
+.progress-wrap{margin-bottom:1.25rem;}
+.prog-label{font-size:12px;color:var(--color-text-secondary);margin-bottom:4px;}
+.prog-bar{height:4px;background:var(--color-background-secondary);border-radius:2px;overflow:hidden;}
+.prog-fill{height:4px;background:#7F77DD;border-radius:2px;transition:width .3s;}
+</style>
+
+<div class="qz">
+<div class="header">
+  <h1>PHAT2010 — Practice quiz</h1>
+  <div class="scorebar">
+    <div class="sc">Score <span id="sc-num">0</span>/<span id="sc-den">0</span></div>
+    <div class="sc">Answered <span id="sc-ans">0</span></div>
+  </div>
+</div>
+
+<div class="progress-wrap">
+  <div class="prog-label">Overall progress</div>
+  <div class="prog-bar"><div class="prog-fill" id="prog" style="width:0%"></div></div>
+</div>
+
+<div class="tab-row">
+  <button class="on" onclick="showTab('mcq')">MCQ (15)</button>
+  <button onclick="showTab('tf')">True / False (10)</button>
+  <button onclick="showTab('fill')">Fill in the blank (10)</button>
+  <button onclick="showTab('written')">Written (2)</button>
+</div>
+
+<!-- ═══════════════ MCQ ═══════════════ -->
+<div class="sec on" id="sec-mcq"></div>
+
+<!-- ═══════════════ T/F ═══════════════ -->
+<div class="sec" id="sec-tf"></div>
+
+<!-- ═══════════════ FILL ═══════════════ -->
+<div class="sec" id="sec-fill"></div>
+
+<!-- ═══════════════ WRITTEN ═══════════════ -->
+<div class="sec" id="sec-written"></div>
+</div>
+
+<script>
+var score=0, answered=0, total=0;
+
+var mcqs=[
+  {q:"A researcher wants to study the effect of a new antihypertensive drug under controlled conditions before it reaches the market. Which type of validity is being primarily ensured?",
+   opts:["External validity","Internal validity","Construct validity","Face validity"],ans:1,
+   exp:"Internal validity asks whether the study design accurately measures what it intends to measure within the controlled study environment — essential in pre-marketing clinical trials."},
+  {q:"In a study on lung cancer, researchers noticed that coffee drinkers had higher cancer rates. However, coffee drinkers in this population also tended to smoke heavily. Smoking is best described as:",
+   opts:["A selection bias","A recall bias","A confounder","An effect modifier"],ans:2,
+   exp:"Smoking is linked to both the exposure (coffee drinking) and the outcome (lung cancer), making it a classic confounder that distorts the true relationship between coffee and cancer."},
+  {q:"Which study design starts with people who already have the disease and looks backward to identify past exposures?",
+   opts:["Prospective cohort","Cross-sectional","Case-control","Randomized controlled trial"],ans:2,
+   exp:"Case-control studies begin with cases (those with the disease) and controls (without), then look retrospectively at past exposures. Direction: outcome → exposure."},
+  {q:"The Framingham Heart Study enrolled healthy individuals and followed them for decades to evaluate cardiovascular risk factors. This is an example of:",
+   opts:["Retrospective case-control study","Prospective cohort study","Cross-sectional study","Phase 2 clinical trial"],ans:1,
+   exp:"The Framingham study started in the present with healthy participants (no outcome yet) and followed them forward in time — the definition of a prospective cohort study."},
+  {q:"In a case-control study on appetite suppressants and hemorrhagic stroke, the data showed: Exposed cases=6, Unexposed cases=377, Exposed controls=1, Unexposed controls=749. What is the Odds Ratio?",
+   opts:["OR = 6.0","OR = 12.0","OR = 2.0","OR = 0.5"],ans:1,
+   exp:"OR = (A×D)/(B×C) = (6×749)/(1×377) = 4494/377 ≈ 12. Women who used appetite suppressants had 12 times higher odds of stroke."},
+  {q:"A clinical trial compares a new antibiotic to penicillin (the current standard treatment) in patients with severe pneumonia. The control used is:",
+   opts:["Placebo controlled","Historical control","Active controlled","Double-dummy control"],ans:2,
+   exp:"Active control uses the current best available treatment as the comparator — used when withholding treatment is unethical (e.g., severe infections where placebo would be dangerous)."},
+  {q:"In a double-blind RCT, which of the following best describes who is unaware of treatment allocation?",
+   opts:["Only the patient","Only the researcher","Both the patient and the researcher","The patient, researcher, and data analysts"],ans:2,
+   exp:"Double-blind: BOTH subjects AND investigators are unaware of assignment. Triple-blind additionally blinds the analysis group. Double-blind is the most common rigorous blinding method."},
+  {q:"A drug trial compares a tablet taken twice daily vs an injection given once weekly. To maintain blinding, researchers give each group one real treatment and one matching placebo. This design is called:",
+   opts:["Open-label","Double-dummy","Crossover","Stratified randomization"],ans:1,
+   exp:"Double-dummy is used when two treatments look physically different. Each group gets ONE real drug + ONE placebo that matches the other group's treatment format."},
+  {q:"Which analysis method analyzes patients based on the group they were originally randomized to, regardless of whether they completed or adhered to the treatment?",
+   opts:["Per-protocol analysis","As-treated analysis","Intention-to-treat analysis","Subgroup analysis"],ans:2,
+   exp:"Intention-to-treat (ITT) keeps everyone in their original randomized group regardless of compliance — it mimics real-world practice and preserves the protection of randomization."},
+  {q:"A composite endpoint in a cardiovascular trial includes: CV death, non-fatal MI, and cardiac arrest with resuscitation. What is the MAIN advantage of this composite?",
+   opts:["It is easier to interpret than single endpoints","It increases the number of events, reducing required sample size","It eliminates the need for statistical analysis","It prevents confounding"],ans:1,
+   exp:"Composite endpoints combine multiple outcomes, increasing event frequency. This allows smaller sample sizes and shorter trials — especially useful when individual outcomes are rare."},
+  {q:"An OR of 0.75 with a 95% CI of 0.55–0.92 should be interpreted as:",
+   opts:["A 25% increase in odds; statistically significant","A 25% reduction in odds; statistically significant","A 25% reduction in odds; not statistically significant","No association; statistically significant"],ans:1,
+   exp:"OR < 1 means reduced odds (protective). OR = 0.75 = 25% reduction. CI of 0.55–0.92 does NOT cross 1 → statistically significant. Both direction and magnitude must be considered."},
+  {q:"Which reporting guideline should be used when publishing a randomized controlled trial?",
+   opts:["STROBE","PRISMA","CONSORT","GRADE"],ans:2,
+   exp:"CONSORT (Consolidated Standards of Reporting Trials) is the guideline for RCTs. STROBE is for observational studies. PRISMA is for systematic reviews and meta-analyses."},
+  {q:"A pharmacoeconomic analysis compares two equally effective anticoagulants and recommends the cheaper one. This is:",
+   opts:["Cost-effectiveness analysis","Cost-utility analysis","Cost-minimization analysis","Cost-benefit analysis"],ans:2,
+   exp:"Cost-minimization is used ONLY when two treatments are already proven equivalent in outcome — you then simply identify which costs less."},
+  {q:"In a forest plot from a meta-analysis, the combined diamond does not cross the line of no effect (RR=1) and sits entirely to the left. This means:",
+   opts:["The intervention increases the outcome","The intervention significantly reduces the outcome","The result is not statistically significant","The studies are too heterogeneous to pool"],ans:1,
+   exp:"A diamond entirely to the LEFT of 1 (in an RR plot) means the intervention REDUCES the outcome, and because it doesn't cross 1, this is statistically significant."},
+  {q:"Phase 1 clinical trials are primarily conducted to assess:",
+   opts:["Efficacy in patients with the target disease","Long-term safety in large populations","Basic safety and pharmacology in healthy volunteers","Cost-effectiveness of the new drug"],ans:2,
+   exp:"Phase 1 trials enroll 20–80 healthy volunteers and focus on basic safety, tolerability, and pharmacokinetics — NOT efficacy. They typically last 6–12 months."}
+];
+
+var tfs=[
+  {q:"Efficacy is measured under real-world, uncontrolled clinical conditions and is assessed post-marketing.",ans:false,
+   exp:"FALSE. Efficacy is measured in controlled clinical trial settings (pre-marketing). Effectiveness is what is measured in real-world, uncontrolled conditions (post-marketing/RWE)."},
+  {q:"External validity refers to how well the study results can be generalized to populations beyond the study sample.",ans:true,
+   exp:"TRUE. External validity (generalizability) asks whether study results apply to other groups, settings, or healthcare systems outside the study population."},
+  {q:"Recall bias is more likely to occur in prospective cohort studies than in case-control studies.",ans:false,
+   exp:"FALSE. Recall bias is most problematic in case-control studies, because cases (with disease) are more likely to remember past exposures differently than controls (without disease)."},
+  {q:"In a crossover trial, each participant receives both treatments but at different time periods, separated by a washout phase.",ans:true,
+   exp:"TRUE. Crossover design has each participant serve as their own control — they receive both treatments in sequence. The washout period clears residual effects of the first treatment."},
+  {q:"The Odds Ratio can be used in both cohort studies and case-control studies as a measure of association.",ans:false,
+   exp:"FALSE. The Odds Ratio is the measure used in case-control studies. Relative Risk (Risk Ratio) is used in cohort studies, where true incidence rates can be calculated."},
+  {q:"In intention-to-treat analysis, patients who drop out or switch treatments are removed from the final analysis.",ans:false,
+   exp:"FALSE. In ITT, ALL randomized patients are analyzed in their originally assigned group regardless of dropout, switching, or non-compliance. This is what makes ITT the most conservative and least biased approach."},
+  {q:"A non-inferiority trial aims to prove that a new drug is not meaningfully worse than an existing treatment by more than a pre-specified margin.",ans:true,
+   exp:"TRUE. Non-inferiority trials do not try to show superiority — they aim to demonstrate the new treatment is within an acceptable margin (delta) of the comparator, often justified by other advantages like oral dosing or fewer side effects."},
+  {q:"In a double-dummy design, both groups take a placebo, meaning neither group receives any active treatment.",ans:false,
+   exp:"FALSE. In double-dummy, each group receives ONE real drug AND ONE placebo. Group A: real Drug A + placebo injection. Group B: placebo tablet + real Drug B injection. Both groups still receive an active treatment."},
+  {q:"STROBE guidelines are used for reporting systematic reviews and meta-analyses.",ans:false,
+   exp:"FALSE. STROBE is for observational studies (cohort, case-control, cross-sectional). PRISMA is the correct guideline for systematic reviews and meta-analyses."},
+  {q:"Cost-utility analysis uses Quality-Adjusted Life Years (QALYs) as its outcome measure.",ans:true,
+   exp:"TRUE. Cost-utility analysis is a type of cost-effectiveness analysis that specifically uses QALYs — which combine length and quality of life — as the outcome unit."}
+];
+
+var fills=[
+  {before:"", after:" refers to whether a drug product can produce a specific therapeutic outcome in a controlled environment and is measured pre-marketing.",
+   ans:["efficacy"],hint:"Efficacy / effectiveness / efficiency?"},
+  {before:"In a case-control study, the measure of association used is the ", after:".",
+   ans:["odds ratio","or"],hint:"OR or RR?"},
+  {before:"In a cohort study, the measure of association used is the ", after:".",
+   ans:["relative risk","risk ratio","rr"],hint:"OR or RR?"},
+  {before:"A variable that is associated with both the exposure and the outcome, and can distort the true relationship between them, is called a ", after:".",
+   ans:["confounder","confounding variable"],hint:"Think: the hidden third factor"},
+  {before:"Phase ", after:" clinical trials are conducted in a large group of patients to assess safety and efficacy, and may involve several hundred to several thousand participants.",
+   ans:["3","three"],hint:"Which phase: 1, 2, 3 or 4?"},
+  {before:"In a crossover trial, a ", after:" period is required between the two treatment phases to eliminate carryover effects of the first treatment.",
+   ans:["washout"],hint:"What clears the drug from the body?"},
+  {before:"The ", after:" analysis keeps all randomized patients in their original group regardless of whether they adhered to treatment — even if they dropped out.",
+   ans:["intention-to-treat","itt","intention to treat"],hint:"ITT or per-protocol?"},
+  {before:"The pharmacoeconomic method that uses Quality-Adjusted Life Years (QALYs) as its outcome measure is called cost-", after:" analysis.",
+   ans:["utility"],hint:"Cost-effectiveness vs cost-utility vs cost-benefit?"},
+  {before:"CONSORT guidelines are used for reporting ", after:", while PRISMA is used for systematic reviews.",
+   ans:["randomized controlled trials","rcts","randomised controlled trials","randomized clinical trials"],hint:"Which study type?"},
+  {before:"A study design that collects data at a single point in time to identify the prevalence of a condition is called a ", after:" study.",
+   ans:["cross-sectional","cross sectional"],hint:"One-time snapshot study?"}
+];
+
+var written=[
+  {q:"A researcher conducts a case-control study to investigate whether prolonged use of proton pump inhibitors (PPIs) is associated with the development of chronic kidney disease (CKD). Cases (n=200) are patients with CKD, and controls (n=400) are patients without CKD. Upon reviewing the data, they find that PPI users are also more likely to be diabetic, and diabetes itself is a known cause of CKD.\n\n(a) Identify the confounder in this study and explain why it qualifies as one.\n(b) Suggest TWO methods the researcher could have used during the study design phase to control for this confounder.\n(c) If the crude OR for PPI use and CKD is 2.8 but the adjusted OR (controlling for diabetes) is 1.3 with a 95% CI of 0.85–1.95 — what do you conclude about the association between PPI use and CKD? Explain your reasoning.",
+   ans:`(a) Diabetes is the confounder. It qualifies because: (1) it is associated with the exposure (PPI users are more likely to be diabetic), (2) it is independently associated with the outcome (diabetes causes CKD), and (3) it is not a consequence of PPI use. A confounder must satisfy all three criteria simultaneously.
+
+(b) Two design-phase methods to control confounding:
+• Matching: Each CKD case could be matched to a control with the same diabetic status (both diabetic or both non-diabetic), so diabetes cannot create a spurious association.
+• Restriction: Limit the study only to non-diabetic patients, so diabetes cannot confound — though this reduces generalizability.
+(Also acceptable: randomization if it were an interventional study, though not applicable here.)
+
+(c) Conclusion: There is NO statistically significant independent association between PPI use and CKD after adjusting for diabetes.
+Reasoning: The crude OR of 2.8 was inflated by confounding from diabetes. Once diabetes was controlled for, the adjusted OR dropped to 1.3 — a much smaller effect. Critically, the 95% CI of 0.85–1.95 CROSSES 1, meaning the result is not statistically significant. We cannot conclude that PPI use independently causes CKD. The original apparent association was largely explained by confounding with diabetes.`},
+  {q:"A pharmaceutical company runs a multicenter RCT comparing a new oral anticoagulant (Drug X) to warfarin for stroke prevention in atrial fibrillation patients. The trial uses a non-inferiority design with a pre-specified margin of Δ = 0.5% absolute risk difference. The primary composite endpoint is: stroke, systemic embolism, or cardiovascular death. The trial uses intention-to-treat analysis.\n\n(a) Explain why a NON-INFERIORITY design was chosen rather than a superiority design.\n(b) The composite endpoint result shows HR = 0.92 (95% CI: 0.82–1.03). Is non-inferiority demonstrated? Explain.\n(c) A colleague argues: 'We should only report the composite result, not the individual components.' Do you agree? Why or why not?\n(d) Why was intention-to-treat (ITT) analysis the appropriate choice for this trial?",
+   ans:`(a) A non-inferiority design was chosen because Drug X (oral anticoagulant) likely cannot be shown to be statistically superior to warfarin — warfarin is already a well-established, effective treatment. However, Drug X may offer other advantages over warfarin such as: no need for INR monitoring, fixed dosing, fewer drug/food interactions, and oral administration. If Drug X can be shown to be 'not meaningfully worse' than warfarin while offering these practical advantages, that justifies its use. The non-inferiority design asks: 'Is Drug X within an acceptable margin of warfarin's effect?'
+
+(b) Whether non-inferiority is demonstrated depends on whether the entire 95% CI stays within (above) the pre-specified non-inferiority margin. With HR = 0.92 (CI: 0.82–1.03): the point estimate favors Drug X (HR < 1). However, the upper bound of the CI is 1.03 — which may or may not cross the Δ margin depending on the absolute risk scale. On the HR scale alone, if Δ corresponds to HR > 1.xx (defined before the trial), and the upper CI of 1.03 stays below that margin, non-inferiority IS demonstrated. If 1.03 exceeds the pre-defined margin, it is NOT demonstrated. The conclusion requires knowing the pre-specified non-inferiority margin in HR terms.
+
+(c) Disagree strongly. Individual components must always be reported alongside the composite. Reasons: (1) The composite could be driven by one dominant component masking null or harmful effects in others — e.g., Drug X might reduce systemic embolism but increase cardiovascular death, giving a neutral composite that hides danger. (2) Different components carry different clinical weight — death should not be averaged with a non-fatal embolism. (3) Regulatory bodies and clinical guidelines require individual component reporting. Reporting only the composite violates transparent reporting standards (CONSORT).
+
+(d) ITT is appropriate because: (1) It mirrors real-world clinical practice — not all patients will perfectly adhere to anticoagulation therapy, and the trial results should reflect this reality. (2) It preserves the integrity of randomization — moving patients based on compliance (as in per-protocol or as-treated analysis) breaks the balanced distribution of confounders achieved by randomization. (3) It gives the most conservative estimate of treatment effect — if the drug works even under real-world non-adherence conditions, the evidence is more compelling.`}
+];
+
+function norm(s){return s.trim().toLowerCase().replace(/[^a-z0-9 ]/g,'');}
+
+function buildMCQ(){
+  var el=document.getElementById('sec-mcq');
+  mcqs.forEach(function(q,i){
+    var d=document.createElement('div');d.className='qcard';
+    var html='<div class="qnum">MCQ '+( i+1)+'</div>';
+    html+='<p class="qtext">'+q.q+'</p>';
+    html+='<div class="opts" id="mcq-opts-'+i+'">';
+    var letters=['A','B','C','D'];
+    q.opts.forEach(function(o,j){
+      html+='<button class="opt" onclick="pickMCQ('+i+','+j+')" id="mcq-'+i+'-'+j+'"><span class="letter">'+letters[j]+'</span>'+o+'</button>';
+    });
+    html+='</div><div class="feedback hidden" id="mcq-fb-'+i+'"></div>';
+    d.innerHTML=html;el.appendChild(d);
+    total++;
+  });
+}
+
+function pickMCQ(qi,oi){
+  var q=mcqs[qi];
+  var opts=document.querySelectorAll('#mcq-opts-'+qi+' .opt');
+  opts.forEach(function(o){if(o.onclick)o.onclick=null;});
+  var fb=document.getElementById('mcq-fb-'+qi);
+  if(fb.dataset.done)return;
+  fb.dataset.done='1';
+  answered++;
+  opts.forEach(function(o,j){
+    if(j===q.ans)o.classList.add('correct');
+    else if(j===oi)o.classList.add('wrong');
+  });
+  if(oi===q.ans){score++;fb.className='feedback fb-correct';fb.textContent='Correct! '+q.exp;}
+  else{fb.className='feedback fb-wrong';fb.textContent='Incorrect. '+q.exp;}
+  fb.classList.remove('hidden');
+  updateScore();
+}
+
+function buildTF(){
+  var el=document.getElementById('sec-tf');
+  tfs.forEach(function(q,i){
+    var d=document.createElement('div');d.className='qcard';
+    var html='<div class="qnum">True / False '+(i+1)+'</div>';
+    html+='<p class="qtext">'+q.q+'</p>';
+    html+='<div class="tf-row"><button class="tf-btn" onclick="pickTF('+i+',true)" id="tf-'+i+'-T">True</button>';
+    html+='<button class="tf-btn" onclick="pickTF('+i+',false)" id="tf-'+i+'-F">False</button></div>';
+    html+='<div class="feedback hidden" id="tf-fb-'+i+'"></div>';
+    d.innerHTML=html;el.appendChild(d);
+    total++;
+  });
+}
+
+function pickTF(qi,val){
+  var q=tfs[qi];
+  var fb=document.getElementById('tf-fb-'+qi);
+  if(fb.dataset.done)return;
+  fb.dataset.done='1';
+  answered++;
+  var tBtn=document.getElementById('tf-'+qi+'-T');
+  var fBtn=document.getElementById('tf-'+qi+'-F');
+  tBtn.onclick=null;fBtn.onclick=null;
+  if(q.ans===true){tBtn.classList.add('correct');if(!val)fBtn.classList.add('wrong');}
+  else{fBtn.classList.add('correct');if(val)tBtn.classList.add('wrong');}
+  if(val===q.ans){score++;fb.className='feedback fb-correct';fb.textContent='Correct! '+q.exp;}
+  else{fb.className='feedback fb-wrong';fb.textContent='Incorrect. '+q.exp;}
+  fb.classList.remove('hidden');
+  updateScore();
+}
+
+function buildFill(){
+  var el=document.getElementById('sec-fill');
+  fills.forEach(function(q,i){
+    var d=document.createElement('div');d.className='qcard';
+    var html='<div class="qnum">Fill in the blank '+(i+1)+'</div>';
+    html+='<p class="qtext">'+q.before+'<span style="color:var(--color-text-secondary);font-style:italic;">___________</span>'+q.after+'</p>';
+    html+='<div class="fill-wrap">';
+    html+='<input type="text" id="fill-'+i+'" placeholder="'+q.hint+'" />';
+    html+='<button class="check-btn" onclick="checkFill('+i+')">Check</button></div>';
+    html+='<div class="feedback hidden" id="fill-fb-'+i+'"></div>';
+    d.innerHTML=html;el.appendChild(d);
+    total++;
+  });
+}
+
+function checkFill(i){
+  var q=fills[i];
+  var inp=document.getElementById('fill-'+i);
+  var fb=document.getElementById('fill-fb-'+i);
+  if(fb.dataset.done)return;
+  var val=norm(inp.value);
+  var correct=q.ans.some(function(a){return norm(a)===val||val.indexOf(norm(a))>-1;});
+  fb.dataset.done='1';
+  answered++;
+  inp.classList.add(correct?'correct':'wrong');
+  if(correct){score++;fb.className='feedback fb-correct';fb.textContent='Correct! The answer is: '+q.ans[0]+'.';}
+  else{fb.className='feedback fb-wrong';fb.textContent='Incorrect. The correct answer is: '+q.ans[0]+'.';}
+  fb.classList.remove('hidden');
+  updateScore();
+}
+
+function buildWritten(){
+  var el=document.getElementById('sec-written');
+  written.forEach(function(q,i){
+    var d=document.createElement('div');d.className='qcard';
+    var qtext=q.q.replace(/\n/g,'<br>');
+    var html='<div class="qnum">Written question '+(i+1)+'</div>';
+    html+='<p class="qtext">'+qtext+'</p>';
+    html+='<textarea class="written-area" id="written-'+i+'" placeholder="Write your answer here..."></textarea>';
+    html+='<button class="reveal-btn" onclick="revealWritten('+i+')">Reveal model answer</button>';
+    html+='<div class="model-ans hidden" id="written-ans-'+i+'"></div>';
+    d.innerHTML=html;el.appendChild(d);
+  });
+}
+
+function revealWritten(i){
+  var el=document.getElementById('written-ans-'+i);
+  if(el.classList.contains('hidden')){
+    el.innerHTML='<strong>Model answer:</strong><br>'+written[i].ans.replace(/\n\n/g,'<br><br>').replace(/\n/g,'<br>');
+    el.classList.remove('hidden');
+    event.currentTarget.textContent='Hide model answer';
+  } else {
+    el.classList.add('hidden');
+    event.currentTarget.textContent='Reveal model answer';
+  }
+}
+
+function showTab(id){
+  document.querySelectorAll('.sec').forEach(function(s){s.classList.remove('on');});
+  document.querySelectorAll('.tab-row button').forEach(function(b){b.classList.remove('on');});
+  document.getElementById('sec-'+id).classList.add('on');
+  event.currentTarget.classList.add('on');
+}
+
+function updateScore(){
+  document.getElementById('sc-num').textContent=score;
+  document.getElementById('sc-den').textContent=answered;
+  document.getElementById('sc-ans').textContent=answered;
+  var pct=total>0?Math.round(answered/total*100):0;
+  document.getElementById('prog').style.width=pct+'%';
+}
+
+buildMCQ();buildTF();buildFill();buildWritten();
+document.getElementById('sc-den').textContent=0;
+</script>
